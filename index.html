@@ -391,7 +391,7 @@
     ng.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
     src.connect(f).connect(ng).connect(ctx.destination);
     src.start(t);
-    if (navigator.vibrate) navigator.vibrate([28, 40, 18]);
+    if (navigator.vibrate) navigator.vibrate([45, 30, 55, 30, 35]);
   }
   function playPaper() {
     const ctx = ensureAudio(); if (!ctx) return;
