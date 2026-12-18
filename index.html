@@ -496,7 +496,8 @@
     if (flipping || drag) return;
     if (e.target.closest('.page-nav button, .page-home, .swipe-hint')) return; // 下部ボタンと矢印のタップはめくり判定に入れない（目次の名前の上からでも払える）
     drag = { x0: e.clientX, x: e.clientX, t: performance.now(), vx: 0, samples: [{ x: e.clientX, t: performance.now() }],
-             dir: 0, leaf: null, shade: null, from: currentPage, to: currentPage };
+             dir: 0, leaf: null, shade: null, from: currentPage, to: currentPage,
+             yRatio: Math.max(0, Math.min(1, e.clientY / (window.innerHeight || 1))) };
   });
   bookScreen.addEventListener('pointermove', (e) => {
     if (!drag || flipping) return;
@@ -532,7 +533,11 @@
     const width = document.getElementById('book').clientWidth || 1;
     const progress = Math.max(0, Math.min(1, Math.abs(dx) / (width * 0.62)));
     const angle = drag.dir > 0 ? -180 * progress : -180 + 180 * progress;
-    drag.leaf.style.transform = 'rotateY(' + angle + 'deg)';
+    // 触った高さでめくれ方が変わる：上なら斜め上から、下なら斜め下からカーブを描く
+    const tilt = (0.5 - drag.yRatio) * 16 * Math.sin(progress * Math.PI);
+    drag.tilt = tilt;
+    drag.leaf.style.transformOrigin = 'left ' + Math.round(drag.yRatio * 100) + '%';
+    drag.leaf.style.transform = 'rotateY(' + angle + 'deg) rotateZ(' + tilt + 'deg)';
     drag.shade.style.opacity = String(Math.sin(progress * Math.PI));
     drag.progress = progress;
   });
@@ -572,8 +577,8 @@
     flipping = true;
     playPaper();
     const anim = d.leaf.animate(
-      [{ transform: 'rotateY(' + fromAngle + 'deg)' },
-       { transform: 'rotateY(' + toAngle + 'deg)' }],
+      [{ transform: 'rotateY(' + fromAngle + 'deg) rotateZ(' + (d.tilt || 0) + 'deg)' },
+       { transform: 'rotateY(' + toAngle + 'deg) rotateZ(0deg)' }],
       { duration, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'forwards' });
     d.shade.animate([{ opacity: d.shade.style.opacity || 0 }, { opacity: 0 }],
       { duration, easing: 'ease-out' });
