@@ -380,14 +380,14 @@
     osc.type = 'sine';
     osc.frequency.setValueAtTime(82, t);
     osc.frequency.exponentialRampToValueAtTime(34, t + 0.3);
-    g.gain.setValueAtTime(0.38, t);
+    g.gain.setValueAtTime(0.62, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
     osc.connect(g).connect(ctx.destination);
     osc.start(t); osc.stop(t + 0.38);
     const src = ctx.createBufferSource(); src.buffer = noiseBuffer(ctx, 0.3);
     const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 240;
     const ng = ctx.createGain();
-    ng.gain.setValueAtTime(0.26, t);
+    ng.gain.setValueAtTime(0.42, t);
     ng.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
     src.connect(f).connect(ng).connect(ctx.destination);
     src.start(t);
@@ -402,7 +402,7 @@
       f.frequency.value = 3800;
       const g = ctx.createGain();
       g.gain.setValueAtTime(0.0001, t + off);
-      g.gain.exponentialRampToValueAtTime(0.07, t + off + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.04, t + off + 0.04);
       g.gain.exponentialRampToValueAtTime(0.001, t + off + 0.16);
       src.connect(f).connect(g).connect(ctx.destination);
       src.start(t + off);
