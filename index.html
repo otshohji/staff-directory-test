@@ -120,6 +120,16 @@
   }
   .insta-link { font-size: 17px; letter-spacing: .06em; }
   .cover.opening { animation: openCover .95s cubic-bezier(.55,.06,.35,1) forwards; }
+  .cover.placing { animation: placeBook 1.15s cubic-bezier(.3,.7,.3,1) both; }
+  @keyframes placeBook {
+    0% { transform: perspective(1200px) rotateY(-72deg) translateY(-46px) scale(.94); opacity: 0; }
+    38% { transform: perspective(1200px) rotateY(-18deg) translateY(0) scale(1); opacity: 1; }
+    52% { transform: perspective(1200px) rotateY(0deg) translateY(7px); }
+    64% { transform: perspective(1200px) rotateY(0deg) translateY(-4px) rotateZ(-.5deg); }
+    76% { transform: perspective(1200px) rotateY(0deg) translateY(3px) rotateZ(.4deg); }
+    88% { transform: perspective(1200px) rotateY(0deg) translateY(-1px) rotateZ(-.2deg); }
+    100% { transform: perspective(1200px) rotateY(0deg) translateY(0) rotateZ(0deg); opacity: 1; }
+  }
   @keyframes openCover {
     0% { transform: rotateY(0); opacity: 1; }
     70% { transform: rotateY(-74deg); opacity: 1; }
@@ -559,6 +569,11 @@
         buildPages();
         gate.classList.add('hidden');
         coverScreen.classList.remove('hidden');
+        const cover = document.getElementById('cover');
+        cover.classList.remove('placing');
+        void cover.offsetWidth;
+        cover.classList.add('placing');
+        setTimeout(() => cover.classList.remove('placing'), 1200);
       })
       .catch(() => {
         button.disabled = false;
