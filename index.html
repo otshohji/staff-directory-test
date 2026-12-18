@@ -120,15 +120,15 @@
   }
   .insta-link { font-size: 17px; letter-spacing: .06em; }
   .cover.opening { animation: openCover .95s cubic-bezier(.55,.06,.35,1) forwards; }
-  .cover.placing { animation: placeBook 1.15s cubic-bezier(.3,.7,.3,1) both; }
+  .cover.placing { animation: placeBook 1.35s cubic-bezier(.3,.7,.3,1) both; }
   @keyframes placeBook {
-    0% { transform: perspective(1200px) rotateY(-72deg) translateY(-46px) scale(.94); opacity: 0; }
-    38% { transform: perspective(1200px) rotateY(-18deg) translateY(0) scale(1); opacity: 1; }
-    52% { transform: perspective(1200px) rotateY(0deg) translateY(7px); }
-    64% { transform: perspective(1200px) rotateY(0deg) translateY(-4px) rotateZ(-.5deg); }
-    76% { transform: perspective(1200px) rotateY(0deg) translateY(3px) rotateZ(.4deg); }
-    88% { transform: perspective(1200px) rotateY(0deg) translateY(-1px) rotateZ(-.2deg); }
-    100% { transform: perspective(1200px) rotateY(0deg) translateY(0) rotateZ(0deg); opacity: 1; }
+    0% { transform: perspective(1200px) rotateY(-168deg) translateY(-70px) scale(.9); opacity: 0; }
+    42% { transform: perspective(1200px) rotateY(-24deg) translateY(0) scale(1.02); opacity: 1; }
+    56% { transform: perspective(1200px) rotateY(0deg) translateY(10px) scale(1); }
+    68% { transform: perspective(1200px) rotateY(0deg) translateY(-6px) rotateZ(-.8deg); }
+    80% { transform: perspective(1200px) rotateY(0deg) translateY(4px) rotateZ(.6deg); }
+    90% { transform: perspective(1200px) rotateY(0deg) translateY(-2px) rotateZ(-.3deg); }
+    100% { transform: perspective(1200px) rotateY(0deg) translateY(0) rotateZ(0deg) scale(1); opacity: 1; }
   }
   @keyframes openCover {
     0% { transform: rotateY(0); opacity: 1; }
@@ -357,6 +357,59 @@
   let flipping = false;
 
   const GATE_URL = 'https://script.google.com/macros/s/AKfycbzxhYT2T_B2XcNP_3o0kQZbeJaU3RCx11Zbk_9pjIsokrjthy6yLvAfBb02pFocE4I8/exec';
+
+  // ブラウザの電子音生成：ドサッ（低音＋ノイズ）とペララッ（紙の擦れ）
+  let audioCtx = null;
+  function ensureAudio() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (_) {}
+    return audioCtx;
+  }
+  function noiseBuffer(ctx, dur) {
+    const buf = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+  function playThud() {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator(); const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(120, t);
+    osc.frequency.exponentialRampToValueAtTime(42, t + 0.22);
+    g.gain.setValueAtTime(0.55, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t); osc.stop(t + 0.3);
+    const src = ctx.createBufferSource(); src.buffer = noiseBuffer(ctx, 0.18);
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420;
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.32, t);
+    ng.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+    src.connect(f).connect(ng).connect(ctx.destination);
+    src.start(t);
+    if (navigator.vibrate) navigator.vibrate([28, 40, 18]);
+  }
+  function playPaper() {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime;
+    [0, 0.07, 0.15].forEach((off, i) => {
+      const src = ctx.createBufferSource(); src.buffer = noiseBuffer(ctx, 0.12);
+      const f = ctx.createBiquadFilter(); f.type = 'bandpass';
+      f.frequency.setValueAtTime(2400 + i * 500, t + off);
+      f.frequency.exponentialRampToValueAtTime(1200, t + off + 0.1);
+      f.Q.value = 0.8;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t + off);
+      g.gain.exponentialRampToValueAtTime(0.14, t + off + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.001, t + off + 0.12);
+      src.connect(f).connect(g).connect(ctx.destination);
+      src.start(t + off);
+    });
+  }
   const gate = document.getElementById('gate');
   const coverScreen = document.getElementById('coverScreen');
   const bookScreen = document.getElementById('bookScreen');
@@ -414,6 +467,7 @@
     coverDrag = null;
     const cover = document.getElementById('cover');
     if (angle < -35 || v < -0.45) {
+      playPaper();
       const dur = Math.max(220, Math.min(700, 520 + v * 180));
       cover.style.transition = 'transform ' + dur + 'ms cubic-bezier(.55,.06,.35,1), opacity ' + dur + 'ms';
       cover.style.transform = 'rotateY(-98deg) translateX(-18px)';
@@ -516,6 +570,7 @@
     const remain = Math.abs(toAngle - fromAngle) / 180;
     const duration = Math.max(110, Math.min(460, remain * 520 - Math.abs(speed) * 160));
     flipping = true;
+    playPaper();
     const anim = d.leaf.animate(
       [{ transform: 'rotateY(' + fromAngle + 'deg)' },
        { transform: 'rotateY(' + toAngle + 'deg)' }],
@@ -573,7 +628,8 @@
         cover.classList.remove('placing');
         void cover.offsetWidth;
         cover.classList.add('placing');
-        setTimeout(() => cover.classList.remove('placing'), 1200);
+        setTimeout(playThud, 740);
+        setTimeout(() => cover.classList.remove('placing'), 1400);
       })
       .catch(() => {
         button.disabled = false;
@@ -606,6 +662,7 @@
   function openCover() {
     if (coverOpened) return;
     coverOpened = true;
+    playPaper();
     const cover = document.getElementById('cover');
     cover.classList.add('opening');
     bookScreen.classList.remove('hidden');
@@ -779,6 +836,7 @@
     const duration = distance === 1 ? 560 : Math.max(150, Math.min(260, 1400 / distance));
     while (currentPage !== target) {
       const step = target > currentPage ? 1 : -1;
+      playPaper();
       await flipOne(currentPage, currentPage + step, duration);
       currentPage += step;
     }
