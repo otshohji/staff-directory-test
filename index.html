@@ -298,8 +298,8 @@
   .spine-shelf.flow{animation:spineFlow 4.8s cubic-bezier(.05,.85,.15,1) both}
   @keyframes spineFlow{from{transform:translateX(-260vw)}to{transform:translateX(0)}}
   .spine{width:40px;flex:none;text-align:center;align-items:center;justify-content:flex-start;border-radius:6px 6px 0 0;color:#fff;writing-mode:vertical-rl;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:18px 0;letter-spacing:.25em;font-size:15px;box-shadow:inset -7px 0 12px rgba(0,0,0,.35),inset 3px 0 6px rgba(255,255,255,.22),3px 0 6px rgba(0,0,0,.3);border-top:10px double rgba(255,255,255,.55);border-bottom:12px double rgba(0,0,0,.22);outline:1px solid rgba(0,0,0,.18);outline-offset:-7px}
-  .spine span,.spine small{width:100%;text-align:center}.spine small{margin-top:auto;font-size:11px;opacity:.9}
-  .spine.target{background:#c2187a;width:58px;height:62vh;font-size:19px}
+  .spine{position:relative}.spine span{position:absolute;top:20px;left:50%;transform:translateX(-50%);writing-mode:vertical-rl;white-space:nowrap}.spine small{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);writing-mode:vertical-rl;white-space:nowrap;font-size:11px;opacity:.9}
+  .spine.target{display:flex;align-items:center;justify-content:center;background:#c2187a;width:58px;height:62vh;font-size:19px}
   .spine.target.pull{animation:spinePull .55s cubic-bezier(.3,.7,.3,1) both}
   @keyframes spinePull{to{transform:translateY(-9vh) scale(1.06)}}
 </style>
