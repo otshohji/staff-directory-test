@@ -52,24 +52,24 @@
     position: relative; width: 100vw; height: 100vh; height: 100dvh;
     display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
     padding-top: 12vh;
-    border: 0; cursor: pointer; color: #ffffff; text-align: center; touch-action: none;
+    border: 0; cursor: pointer; color: #c2187a; text-align: center; touch-action: none;
     background:
       radial-gradient(circle at 78% 18%, rgba(255,255,255,.18), transparent 34%),
       radial-gradient(circle at 18% 82%, rgba(255,255,255,.12), transparent 30%),
-      linear-gradient(145deg, #d81b8c, #c2187a 62%, #a4136b);
+      linear-gradient(145deg, #ffffff, #fff8fb 62%, #ffeef7);
     border-radius: 0;
     box-shadow: inset 18px 0 34px rgba(194,24,122,.16), inset -8px 0 22px rgba(194,24,122,.10);
     transform-origin: left center;
   }
   .cover::before {
     content: ""; position: absolute; inset: clamp(16px, 4vw, 34px);
-    border: 1px solid rgba(255,255,255,.85);
-    outline: 1px solid rgba(255,255,255,.35); outline-offset: 7px;
+    border: 1px solid rgba(194,24,122,.78);
+    outline: 1px solid rgba(194,24,122,.28); outline-offset: 7px;
     pointer-events: none;
   }
   .cover::after {
     content: ""; position: absolute; top: 0; bottom: 0; left: clamp(26px, 7vw, 54px); width: 2px;
-    background: linear-gradient(transparent, rgba(255,255,255,.6), transparent);
+    background: linear-gradient(transparent, rgba(194,24,122,.5), transparent);
   }
   .cover small {
     display: block; padding-top: 0; letter-spacing: .42em;
@@ -86,15 +86,15 @@
     -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
     min-width: min(72vw, 340px); padding: 15px 22px; font-style: normal;
     font-size: 16px; letter-spacing: .16em; color: #b0006d;
-    border: 1px solid rgba(255,255,255,.85); border-radius: 999px;
+    border: 1px solid rgba(194,24,122,.78); border-radius: 999px;
     background: #ffffff;
   }
   .cover .cover-home {
     margin-top: 18px; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
     user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; min-width: min(72vw, 340px); padding: 13px 22px;
-    font-size: 15px; letter-spacing: .16em; color: #ffffff; text-align: center;
-    border: 1px solid rgba(255,255,255,.7); border-radius: 999px;
-    background: rgba(255,255,255,.14);
+    font-size: 15px; letter-spacing: .16em; color: #b0006d; text-align: center;
+    border: 1px solid rgba(194,24,122,.55); border-radius: 999px;
+    background: rgba(255,255,255,.75);
   }
   .home-page {
     position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column;
@@ -299,7 +299,7 @@
   @keyframes spineFlow{from{transform:translateX(-260vw)}to{transform:translateX(0)}}
   .spine{width:40px;flex:none;text-align:center;align-items:center;justify-content:flex-start;border-radius:6px 6px 0 0;color:#fff;writing-mode:vertical-rl;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:18px 0;letter-spacing:.25em;font-size:15px;box-shadow:inset -7px 0 12px rgba(0,0,0,.35),inset 3px 0 6px rgba(255,255,255,.22),3px 0 6px rgba(0,0,0,.3);border-top:10px double rgba(255,255,255,.55);border-bottom:12px double rgba(0,0,0,.22);outline:1px solid rgba(0,0,0,.18);outline-offset:-7px}
   .spine{position:relative}.spine span{position:absolute;top:20px;left:50%;transform:translateX(-50%);writing-mode:vertical-rl;white-space:nowrap}.spine small{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);writing-mode:vertical-rl;white-space:nowrap;font-size:11px;opacity:.9}
-  .spine.target{display:flex;align-items:center;justify-content:center;background:#c2187a;width:58px;height:62vh;font-size:19px}
+  .spine.target{display:flex;align-items:center;justify-content:center;background:#fff8fb;color:#c2187a;width:58px;height:62vh;font-size:19px}
   .spine.target.pull{animation:spinePull .55s cubic-bezier(.3,.7,.3,1) both}
   @keyframes spinePull{to{transform:translateY(-9vh) scale(1.06)}}
 </style>
@@ -466,8 +466,8 @@
     document.getElementById('cover').style.transform = 'rotateY(' + angle + 'deg)';
     const p = Math.min(1, Math.abs(angle) / 98);
     const btn = document.getElementById('coverOpen');
-    btn.style.background = 'linear-gradient(to left, #7a0a4d ' + (p * 100) + '%, #ffffff ' + (p * 100) + '%)';
-    btn.style.color = p > 0.55 ? '#ffffff' : '#b0006d';
+    btn.style.background = 'linear-gradient(to left, #ffffff ' + (p * 100) + '%, rgba(194,24,122,.92) ' + (p * 100) + '%)';
+    btn.style.color = p > 0.55 ? '#b0006d' : '#ffffff';
   });
   function endCoverDrag() {
     if (!coverDrag) return;
