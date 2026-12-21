@@ -291,6 +291,17 @@
     .cover.opening { animation-duration: .01ms; }
     .swipe-hint { animation: none; }
   }
+
+  /* 背表紙演出 */
+  .spine-screen{position:fixed;inset:0;z-index:15;background:#fdf7fa;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .spine-shelf{display:flex;gap:5px;align-items:flex-end;height:62vh;padding-bottom:14px;border-bottom:18px solid #4a3324;box-shadow:0 18px 24px rgba(0,0,0,.28)}
+  .spine-shelf.flow{animation:spineFlow 4.8s cubic-bezier(.05,.85,.15,1) both}
+  @keyframes spineFlow{from{transform:translateX(-260vw)}to{transform:translateX(0)}}
+  .spine{width:40px;flex:none;border-radius:6px 6px 0 0;color:#fff;writing-mode:vertical-rl;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:18px 0;letter-spacing:.25em;font-size:15px;box-shadow:inset -7px 0 12px rgba(0,0,0,.35),inset 3px 0 6px rgba(255,255,255,.22),3px 0 6px rgba(0,0,0,.3);border-top:10px double rgba(255,255,255,.55);border-bottom:12px double rgba(0,0,0,.22);outline:1px solid rgba(0,0,0,.18);outline-offset:-7px}
+  .spine small{margin-top:auto;font-size:11px;opacity:.9}
+  .spine.target{background:#c2187a;width:58px;height:62vh;font-size:19px}
+  .spine.target.pull{animation:spinePull .55s cubic-bezier(.3,.7,.3,1) both}
+  @keyframes spinePull{to{transform:translateY(-9vh) scale(1.06)}}
 </style>
 </head>
 <body>
@@ -308,6 +319,7 @@
   </section>
 </main>
 
+<section id="spineScreen" class="spine-screen hidden"><div id="spineShelf" class="spine-shelf"></div></section>
 <section id="coverScreen" class="book-wrap hidden">
   <div id="cover" class="cover" role="button" aria-label="社員名鑑を開く">
     <small>STAFF DIRECTORY</small>
@@ -628,19 +640,60 @@
         employees = data.employees;
         buildPages();
         gate.classList.add('hidden');
-        coverScreen.classList.remove('hidden');
-        const cover = document.getElementById('cover');
-        cover.classList.remove('placing');
-        void cover.offsetWidth;
-        cover.classList.add('placing');
-        setTimeout(playThud, 740);
-        setTimeout(() => cover.classList.remove('placing'), 1400);
+        showSpineIntro(() => {
+          coverScreen.classList.remove('hidden');
+          const cover = document.getElementById('cover');
+          cover.classList.remove('placing');
+          void cover.offsetWidth;
+          cover.classList.add('placing');
+          setTimeout(playThud, 740);
+          setTimeout(() => cover.classList.remove('placing'), 1400);
+        });
       })
       .catch(() => {
         button.disabled = false;
         button.textContent = '名鑑を開く';
         error.textContent = '通信に失敗しました。電波の良い場所で再度お試しください。';
       });
+  }
+
+
+  let spineTimer=null, spineDone=false;
+  function showSpineIntro(done){
+    spineDone=false;
+    const screen=document.getElementById('spineScreen');
+    const shelf=document.getElementById('spineShelf');
+    shelf.innerHTML=''; shelf.classList.remove('flow');
+    const colors=['#b39ddb','#90caf9','#a5d6a7','#ffcc80','#b0bec5','#f48fb1','#80cbc4','#ce93d8'];
+    const pool=employees.filter(e=>e.name);
+    const shuffled=[...pool].sort(()=>Math.random()-.5);
+    const total=74, targetAt=35;
+    let last='';
+    for(let i=0;i<total;i++){
+      const d=document.createElement('div');
+      if(i===targetAt){d.className='spine target';d.id='spineTarget';d.textContent='社員名鑑';}
+      else{
+        let e=shuffled[i%Math.max(shuffled.length,1)]||{name:'',strength:'訪問看護'};
+        if(e.name===last && shuffled.length>1) e=shuffled[(i+1)%shuffled.length];
+        last=e.name;
+        d.className='spine';
+        d.style.background=colors[i%colors.length];
+        d.style.height=(46+((i*13)%15))+'vh';
+        const title=document.createElement('span'); title.textContent=e.strength||'訪問看護';
+        const author=document.createElement('small'); author.textContent=(e.name||'')+' 著';
+        d.appendChild(title); d.appendChild(author);
+      }
+      shelf.appendChild(d);
+    }
+    screen.classList.remove('hidden');
+    void shelf.offsetWidth;
+    shelf.classList.add('flow');
+    const finish=()=>{ if(spineDone) return; spineDone=true; clearTimeout(spineTimer); screen.classList.add('hidden'); done(); };
+    screen.onclick=finish;
+    spineTimer=setTimeout(()=>{
+      const t=document.getElementById('spineTarget'); if(t) t.classList.add('pull');
+      setTimeout(finish,650);
+    },4800);
   }
 
   function buildPages() {
