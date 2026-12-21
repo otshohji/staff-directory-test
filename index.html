@@ -122,8 +122,8 @@
   .cover.opening { animation: openCover .95s cubic-bezier(.55,.06,.35,1) forwards; }
   .cover.placing { animation: placeBook 1.35s cubic-bezier(.3,.7,.3,1) both; }
   @keyframes placeBook {
-    0% { transform: perspective(1200px) rotateY(-168deg) translateY(-70px) scale(.9); opacity: 0; }
-    42% { transform: perspective(1200px) rotateY(-24deg) translateY(0) scale(1.02); opacity: 1; }
+    0% { transform: perspective(1200px) rotateY(-28deg) translateY(-9vh) scale(.14,.92); opacity: 1; }
+    42% { transform: perspective(1200px) rotateY(-12deg) translateY(0) scale(1.02); opacity: 1; }
     56% { transform: perspective(1200px) rotateY(0deg) translateY(10px) scale(1); }
     68% { transform: perspective(1200px) rotateY(0deg) translateY(-6px) rotateZ(-.8deg); }
     80% { transform: perspective(1200px) rotateY(0deg) translateY(4px) rotateZ(.6deg); }
@@ -688,7 +688,7 @@
     screen.classList.remove('hidden');
     void shelf.offsetWidth;
     shelf.classList.add('flow');
-    const finish=()=>{ if(spineDone) return; spineDone=true; clearTimeout(spineTimer); screen.classList.add('hidden'); done(); };
+    const finish=()=>{ if(spineDone) return; spineDone=true; clearTimeout(spineTimer); done(); screen.style.transition='opacity .45s'; screen.style.opacity='0'; setTimeout(()=>{screen.classList.add('hidden');screen.style.opacity='';screen.style.transition='';},470); };
     screen.onclick=finish;
     spineTimer=setTimeout(()=>{
       const t=document.getElementById('spineTarget'); if(t) t.classList.add('pull');
