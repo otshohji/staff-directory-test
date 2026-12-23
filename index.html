@@ -380,6 +380,17 @@
     } catch (_) {}
     return audioCtx;
   }
+  // タブレット等の自動再生制限対策：合言葉ボタンを押した瞬間（ユーザー操作の中）で
+  // 音の回路を開いて無音を1回鳴らし、通信後の演出音も鳴る状態にしておく。
+  function unlockAudio() {
+    const ctx = ensureAudio(); if (!ctx) return;
+    try {
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      g.gain.value = 0.0001;
+      o.connect(g).connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + 0.02);
+    } catch (_) {}
+  }
   function noiseBuffer(ctx, dur) {
     const buf = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate);
     const d = buf.getChannelData(0);
@@ -620,6 +631,7 @@
   }
 
   function openDirectory() {
+    unlockAudio();
     const error = document.getElementById('error');
     const button = document.getElementById('open');
     error.textContent = '';
